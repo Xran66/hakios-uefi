@@ -63,6 +63,14 @@ jobs:
             ( cd build/xnu-kernel && bash arch/arm64/boot/build.sh ) || true
           fi
           LOADER=build/xnu-kernel/arch/arm64/boot/loader.efi
+          # The DTB U-Boot built for this board; find it wherever dtc put it.
+          DTB=$(find build/u-boot-elden -name 'sm8750-lenovo-elden.dtb' -print -quit)
+          if [ -z "$DTB" ]; then
+            echo "note: no compiled DTB, using the phone's own device tree"
+            DTB=local-firmware/elden/uefi/device-tree.dtb
+          fi
+          echo "DTB: $DTB"
+          test -f "$DTB" || { echo "no device tree at all"; exit 1; }
           if [ ! -f "$LOADER" ]; then
             echo "note: loader.efi was not produced; packing U-Boot with a stub"
             # A minimal placeholder so pack.py runs and the U-Boot image can
@@ -74,7 +82,7 @@ jobs:
           python3 u-boot/pack.py \
             --u-boot build/u-boot-elden/u-boot.bin \
             --loader "$LOADER" \
-            --dtb build/u-boot-elden/arch/arm/dts/sm8750-lenovo-elden.dtb \
+            --dtb "$DTB" \
             -o build/hakios-elden.img
           ls -la build/hakios-elden.img
           sha256sum build/hakios-elden.img
