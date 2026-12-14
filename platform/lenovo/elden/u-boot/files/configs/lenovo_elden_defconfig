@@ -157,10 +157,6 @@ CONFIG_FS_FAT_HANDLE_SECTOR_SIZE_MISMATCH=y
 # from board/qualcomm/qcom-phone.config, which the profile's environment file
 # references (CONFIG_ENV_DEFAULT_ENV_TEXT_FILE).
 CONFIG_DEFAULT_DEVICE_TREE="qcom/sm8750-lenovo-elden"
-CONFIG_TARGET_QCOM_ELDEN=y
-CONFIG_SYS_BOARD="elden"
-CONFIG_SYS_CONFIG_NAME="elden"
-CONFIG_SYS_VENDOR="lenovo"
 
 # UFS storage: where the HakiOS loader reads its images from.
 CONFIG_UFS=y
