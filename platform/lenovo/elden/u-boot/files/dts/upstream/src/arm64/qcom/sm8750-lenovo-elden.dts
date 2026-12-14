@@ -166,11 +166,21 @@
 	dr_mode = "peripheral";
 };
 
+/*
+ * The USB PHYs, with the compatible strings U-Boot's drivers actually bind to.
+ * sm8750.dtsi names qcom,sm8750-m31-eusb2-phy and qcom,sm8750-qmp-usb3-dp-phy,
+ * but phy-qcom-snps-eusb2.c matches only qcom,sm8550-snps-eusb2-phy and
+ * phy-qcom-qmp-combo.c only qcom,sc7280-qmp-usb3-dp-phy. The SM8750 blocks are
+ * the same hardware as those two, so the extra strings are appended rather than
+ * replacing the SoC-specific ones.
+ */
 &usb_hsphy {
+	compatible = "qcom,sm8550-snps-eusb2-phy", "qcom,sm8750-m31-eusb2-phy";
 	status = "okay";
 };
 
 &usb_dp_qmpphy {
+	compatible = "qcom,sc7280-qmp-usb3-dp-phy", "qcom,sm8750-qmp-usb3-dp-phy";
 	status = "okay";
 };
 

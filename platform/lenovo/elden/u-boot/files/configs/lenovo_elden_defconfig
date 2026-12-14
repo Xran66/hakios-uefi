@@ -154,8 +154,10 @@ CONFIG_USB_GADGET=y
 CONFIG_USB_DWC3=y
 CONFIG_USB_DWC3_GENERIC=y
 CONFIG_USB_DWC3_GADGET=y
+# The HS PHY on this board is an eUSB2 (qcom,usb-m31-eusb2-phy), not the older
+# QUSB2; the SS side is the QMP combo PHY shared with DisplayPort.
 CONFIG_PHY_QCOM_SNPS_EUSB2=y
-CONFIG_PHY_QCOM_QUSB2=y
+CONFIG_PHY_QCOM_QMP_COMBO=y
 
 # Console on the GENI UART and on the panel.
 CONFIG_MSM_GENI_SERIAL=y
