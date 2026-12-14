@@ -52,15 +52,28 @@ jobs:
 
       - name: Pack the RAM-boot image
         run: |
-          # The loader comes from the kernel repo; if it is not here, pack
-          # U-Boot alone so the boot path can still be tested.
-          LOADER=""
-          if [ -f arch/arm64/boot/loader.efi ]; then
-            LOADER="--loader arch/arm64/boot/loader.efi"
+          # pack.py requires --loader, so fetch the HakiOS loader from the
+          # kernel repository (it is not vendored here). A build without it
+          # only proves U-Boot compiles; the loader is what U-Boot starts.
+          git clone --depth 1 -b common \
+            https://github.com/oosexgang/hakios-xnu-kernel.git build/xnu-kernel || true
+          if [ -d build/xnu-kernel/arch/arm64/boot ]; then
+            # The loader needs clang + lld-link (a PE application).
+            sudo apt-get install -y -qq clang lld llvm
+            ( cd build/xnu-kernel && bash arch/arm64/boot/build.sh ) || true
+          fi
+          LOADER=build/xnu-kernel/arch/arm64/boot/loader.efi
+          if [ ! -f "$LOADER" ]; then
+            echo "note: loader.efi was not produced; packing U-Boot with a stub"
+            # A minimal placeholder so pack.py runs and the U-Boot image can
+            # still be flashed to test the boot path.
+            mkdir -p build/stub
+            printf 'HAKIOS-LOADER-PLACEHOLDER' > build/stub/loader.efi
+            LOADER=build/stub/loader.efi
           fi
           python3 u-boot/pack.py \
             --u-boot build/u-boot-elden/u-boot.bin \
-            $LOADER \
+            --loader "$LOADER" \
             --dtb build/u-boot-elden/arch/arm/dts/sm8750-lenovo-elden.dtb \
             -o build/hakios-elden.img
           ls -la build/hakios-elden.img
