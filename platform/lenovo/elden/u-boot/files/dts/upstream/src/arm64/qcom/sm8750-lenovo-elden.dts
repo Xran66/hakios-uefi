@@ -88,6 +88,24 @@
 		      <0x1 0x00000000 0x0 0x80000000>;
 	};
 
+	/*
+	 * The panel, as the phone's own bootloader leaves it: a linear XRGB8888
+	 * framebuffer at the start of the splash region. U-Boot binds its
+	 * simple-framebuffer driver to this node, which is what puts the console
+	 * on the screen (CONFIG_VIDEO_SIMPLE + vidconsole in the environment).
+	 * 952 x 3040 is the 3K panel's resolution (panel-width 0x3b8,
+	 * panel-height 0xbe0 in the phone's device tree), 4 bytes per pixel.
+	 */
+	framebuffer@fc800000 {
+		compatible = "simple-framebuffer";
+		reg = <0x0 0xfc800000 0x0 0x02b00000>;
+		width = <952>;
+		height = <3040>;
+		stride = <3808>;		/* 952 * 4 */
+		format = "x8r8g8b8";
+		status = "okay";
+	};
+
 	reserved-memory {
 		#address-cells = <2>;
 		#size-cells = <2>;
@@ -95,12 +113,12 @@
 
 		/*
 		 * Where the phone's own bootloader leaves the framebuffer it set
-		 * up. The HakiOS loader looks the panel up by this address
-		 * (fb_base), so it must match what the firmware reports.
+		 * up. It is NOT marked no-map: U-Boot's simple-framebuffer driver
+		 * (and later the kernel) map and draw into it. The HakiOS loader
+		 * looks the panel up by this address (fb_base).
 		 */
 		splash_region: splash-region@fc800000 {
 			reg = <0x0 0xfc800000 0x0 0x02b00000>;
-			no-map;
 		};
 
 		/*
