@@ -1,0 +1,141 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Lenovo Legion Y700 Gen 4 (TB322FC, codename "elden"), SM8750P.
+ *
+ * Derived from sm8750-qrd.dts: the SoC side (usb, ufs, gcc, tlmm, spmi) comes
+ * from sm8750.dtsi unchanged, and only what is board specific is overridden
+ * here. The board values (RAM base, UFS, USB controller, UART) were read from
+ * this phone's own device tree, sm8750-lenovo-elden.dtb.
+ *
+ * Differences from the QRD that matter for U-Boot:
+ *  - USB is fixed to peripheral mode: the QRD switches role through
+ *    pmic-glink, which U-Boot does not implement, and the HakiOS fastboot
+ *    gadget needs the controller in device mode from the start.
+ *  - No audio codec, cameras, display panel or PMIC-GLINK nodes: U-Boot only
+ *    needs storage, USB and the console.
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+#include "sm8750.dtsi"
+#include "pm8010.dtsi"
+#include "pm8550.dtsi"
+#define PMK8550VE_SID 8
+#include "pm8550ve.dtsi"
+#include "pmd8028.dtsi"
+#include "pmih0108.dtsi"
+#include "pmk8550.dtsi"
+#include "pmr735d_a.dtsi"
+#include "sm8750-pmics.dtsi"
+
+/ {
+	model = "Lenovo Legion Y700 Gen 4 (TB322FC)";
+	compatible = "lenovo,elden", "qcom,sm8750";
+	chassis-type = "tablet";
+
+	aliases {
+		serial0 = &uart7;
+	};
+
+	chosen {
+		/* The GENI UART at 0xa9c000, the pad this board exposes. */
+		stdout-path = "serial0:115200n8";
+	};
+
+	clocks {
+		xo_board: xo-board {
+			compatible = "fixed-clock";
+			clock-frequency = <76800000>;
+			#clock-cells = <0>;
+		};
+
+		sleep_clk: sleep-clk {
+			compatible = "fixed-clock";
+			clock-frequency = <32000>;
+			#clock-cells = <0>;
+		};
+	};
+
+	/*
+	 * 12 GiB of RAM: the phone reports two windows. The first is the one
+	 * U-Boot itself runs from, the second is the upper half that Linux (and
+	 * the HakiOS loader's payload) can use.
+	 */
+	memory@a8000000 {
+		device_type = "memory";
+		reg = <0x0 0xa8000000 0x0 0x18000000>,
+		      <0x1 0x00000000 0x0 0x80000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		/*
+		 * Where the phone's own bootloader leaves the framebuffer it set
+		 * up. The HakiOS loader looks the panel up by this address
+		 * (fb_base), so it must match what the firmware reports.
+		 */
+		splash_region: splash-region@fc800000 {
+			reg = <0x0 0xfc800000 0x0 0x02b00000>;
+			no-map;
+		};
+
+		/*
+		 * The window the HakiOS loader expects its XNUP payload in
+		 * (XNU_PAYLOAD_BASE / PAYLOAD_MAX_SIZE in the kernel tree).
+		 */
+		hakios_payload: hakios-payload@f0000000 {
+			reg = <0x0 0xf0000000 0x0 0x03800000>;
+			no-map;
+		};
+	};
+};
+
+/* GENI UART 7, the debug pad on this board. */
+&uart7 {
+	status = "okay";
+};
+
+/* UFS: the storage the loader reads the system image from. */
+&ufs_mem_hc {
+	status = "okay";
+};
+
+&ufs_mem_phy {
+	status = "okay";
+};
+
+/*
+ * USB in peripheral mode, no role switching: this is the controller the
+ * HakiOS fastboot gadget binds to. The QRD's pmic-glink endpoints are left
+ * out on purpose.
+ */
+&usb {
+	status = "okay";
+	dr_mode = "peripheral";
+};
+
+&usb_hsphy {
+	status = "okay";
+};
+
+&usb_dp_qmpphy {
+	status = "okay";
+};
+
+/* The PMICs this board has, from its own device tree. */
+&pmk8550_rtc {
+	status = "okay";
+};
+
+&pon_pwrkey {
+	status = "okay";
+};
+
+&pon_resin {
+	status = "okay";
+};

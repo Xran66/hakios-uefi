@@ -1,0 +1,77 @@
+name: Build HakiOS U-Boot for elden (Y700 Gen 4)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths:
+      - 'platform/lenovo/elden/**'
+      - 'u-boot/**'
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 1
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential git python3 python3-pip \
+            libssl-dev libgnutls28-dev uuid-dev swig bison flex \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+          sudo apt-get install -y -qq python3-setuptools python3-dev python3-pyelftools
+          aarch64-linux-gnu-gcc --version | head -1
+
+      - name: Fetch the pinned U-Boot source
+        run: |
+          # u-boot/BASE names the tag, u-boot/BASE_COMMIT the exact commit.
+          BASE=$(cat u-boot/BASE)
+          COMMIT=$(cat u-boot/BASE_COMMIT)
+          echo "U-Boot $BASE ($COMMIT)"
+          git clone --depth 1 --branch "$BASE" \
+            https://github.com/u-boot/u-boot.git build/u-boot-elden-src
+          # Pin the exact commit the HakiOS patches were made against.
+          cd build/u-boot-elden-src
+          git fetch --depth 1 origin "$COMMIT" || true
+          git checkout "$COMMIT" 2>/dev/null || echo "note: staying on $BASE tip"
+
+      - name: Build U-Boot with the elden profile
+        env:
+          CROSS_COMPILE: aarch64-linux-gnu-
+        run: |
+          export HAKIOS_PROFILE_ROOT=$PWD/platform
+          export U_BOOT=$PWD/build/u-boot-elden-src
+          export U_BOOT_OUT=$PWD/build/u-boot-elden
+          bash u-boot/build.sh lenovo/elden
+          ls -la build/u-boot-elden/u-boot.bin
+
+      - name: Pack the RAM-boot image
+        run: |
+          # The loader comes from the kernel repo; if it is not here, pack
+          # U-Boot alone so the boot path can still be tested.
+          LOADER=""
+          if [ -f arch/arm64/boot/loader.efi ]; then
+            LOADER="--loader arch/arm64/boot/loader.efi"
+          fi
+          python3 u-boot/pack.py \
+            --u-boot build/u-boot-elden/u-boot.bin \
+            $LOADER \
+            --dtb build/u-boot-elden/arch/arm/dts/sm8750-lenovo-elden.dtb \
+            -o build/hakios-elden.img
+          ls -la build/hakios-elden.img
+          sha256sum build/hakios-elden.img
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hakios-elden-uboot-${{ github.run_id }}
+          path: |
+            build/hakios-elden.img
+            build/u-boot-elden/u-boot.bin
+            build/u-boot-elden/arch/arm/dts/sm8750-lenovo-elden.dtb
+            build/u-boot-elden/.config
+          retention-days: 30
