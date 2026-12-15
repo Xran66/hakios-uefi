@@ -21,6 +21,8 @@
 #include "dwc3-generic.h"
 #include "gadget.h"
 
+static void elden_dump_gcc_usb(const char *tag);
+
 struct dwc3_generic_plat {
 	fdt_addr_t base;
 	u32 maximum_speed;
