@@ -1344,7 +1344,6 @@
 
 		spi-max-frequency = <10000000>;
 		firmware-name = "novatek_ts_csot_3k_fw.bin";
-		panel = <&panel0>;
 
 		/* Stock reports inclusive coordinate maxima 19040 and 30400. */
 		touchscreen-size-x = <19041>;
