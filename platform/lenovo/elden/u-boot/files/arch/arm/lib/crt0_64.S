@@ -140,6 +140,16 @@ ENTRY(_main)
 	b.ne	9b
 
 
+
+	/* ELDEN-PROBE HY: constant magenta 0x00ff00ff right after H.
+	 * If this does not show, execution stops between H and HX. */
+	ldr	w10, =0x00ff00ff
+	movz	x11, #0xfc80, lsl #16
+	mov	x12, #0x80000
+9:	str	w10, [x11], #4
+	subs	x12, x12, #1
+	b.ne	9b
+
 	/* ELDEN-PROBE HX: colour = ((x18 >> 8) & 0xffffff) | 0x800000
 	 * the OR'd bit marks "HX really ran" so this cannot be confused
 	 * with probe H's green (0x8000ff00 has R=0, this has R>=0x80) */
