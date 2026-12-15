@@ -16,6 +16,7 @@
 #include <power/regulator.h>
 
 #include <asm/io.h>
+#include <asm/gpio.h>
 #include <linux/bitops.h>
 #include <linux/bitfield.h>
 #include <linux/clk-provider.h>
