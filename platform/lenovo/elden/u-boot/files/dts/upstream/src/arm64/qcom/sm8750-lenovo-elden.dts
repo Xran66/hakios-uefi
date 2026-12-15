@@ -1691,6 +1691,12 @@
 	phys = <&usb_hsphy>;
 	phy-names = "usb2-phy";
 
+	/*
+	 * No USB3 PIPE clock: make the DWC3 core use the UTMI clock from the
+	 * eUSB2 HS PHY instead (same fix as Linux dwc3-qcom).
+	 */
+	qcom,select-utmi-as-pipe-clk;
+
 	status = "okay";
 };
 

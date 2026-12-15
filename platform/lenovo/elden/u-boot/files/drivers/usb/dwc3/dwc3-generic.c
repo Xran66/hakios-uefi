@@ -527,6 +527,7 @@ struct dwc3_glue_ops qcom_flat_dt_ops = {
  * that land in unrelated registers on this SoC.
  */
 struct dwc3_glue_ops qcom_sm8750_ops = {
+	.glue_configure = dwc3_qcom_glue_configure,
 	.glue_get_ctrl_dev = dwc3_flat_dt_get_ctrl_dev,
 };
 
@@ -639,7 +640,8 @@ static int dwc3_glue_reset_init(struct udevice *dev,
 	else if (ret)
 		return ret;
 
-	if (device_is_compatible(dev, "qcom,dwc3")) {
+	if (device_is_compatible(dev, "qcom,dwc3") ||
+	    device_is_compatible(dev, "qcom,sm8750-dwc3")) {
 		reset_assert_bulk(&glue->resets);
 		/* We should wait at least 6 sleep clock cycles, that's
 		 * (6 / 32764) * 1000000 ~= 200us. But some platforms
