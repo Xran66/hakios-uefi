@@ -123,6 +123,56 @@
 #define USB_PHY_APB_RDDATA_MSB		(0x148)
 #define APB_REG_RDDATA_15_8_MASK	GENMASK(7, 4)
 
+
+/* SM8750 m31 eUSB2 PHY (Linux phy-qcom-m31-eusb2.c) */
+#define USB_PHY_CFG1			(0x154)
+#define PLL_EN				BIT(0)
+#define USB_PHY_XCFGI_39_32		(0x16c)
+#define HSTX_PE				GENMASK(3, 2)
+#define USB_PHY_XCFGI_71_64		(0x17c)
+#define HSTX_SWING			GENMASK(3, 0)
+#define USB_PHY_XCFGI_31_24		(0x168)
+#define HSTX_SLEW			GENMASK(2, 0)
+#define USB_PHY_XCFGI_7_0		(0x15c)
+#define PLL_LOCK_TIME			GENMASK(1, 0)
+#define M31_FSEL_38_4_MHZ_VAL		0x6
+
+struct m31_phy_tbl_entry {
+	u32 off;
+	u32 mask;
+	u32 val;
+};
+
+static int m31_write_readback(void __iomem *base, u32 off, u32 mask, u32 val)
+{
+	u32 want = val << __ffs(mask);
+	u32 tmp = readl(base + off);
+
+	tmp &= ~mask;
+	tmp |= want;
+	writel(tmp, base + off);
+	tmp = readl(base + off) & mask;
+	if (tmp != want) {
+		printf("EUSB2DBG WRFAIL off=%03x mask=%08x want=%08x got=%08x\n",
+		       off, mask, want, tmp);
+		return -EINVAL;
+	}
+	return 0;
+}
+
+static int m31_write_sequence(void __iomem *base,
+			      const struct m31_phy_tbl_entry *tbl, int num)
+{
+	int i, ret;
+
+	for (i = 0; i < num; i++, tbl++) {
+		ret = m31_write_readback(base, tbl->off, tbl->mask, tbl->val);
+		if (ret)
+			return ret;
+	}
+	return 0;
+}
+
 struct qcom_snps_eusb2_phy_priv {
 	void __iomem *base;
 	struct clk *ref_clk;
@@ -219,77 +269,50 @@ static int qcom_eusb2_ref_clk_init(struct qcom_snps_eusb2_phy_priv *qcom_snps_eu
 
 static int qcom_snps_eusb2_usb_init(struct phy *phy)
 {
-	struct qcom_snps_eusb2_phy_priv *qcom_snps_eusb2 = dev_get_priv(phy->dev);
+	struct qcom_snps_eusb2_phy_priv *priv = dev_get_priv(phy->dev);
+	void __iomem *base = priv->base;
 	int ret;
 
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_CFG0,
-					 CMN_CTRL_OVERRIDE_EN, CMN_CTRL_OVERRIDE_EN);
+	static const struct m31_phy_tbl_entry setup[] = {
+		{ USB_PHY_CFG0, CMN_CTRL_OVERRIDE_EN, 1 },
+		{ USB_PHY_UTMI_CTRL5, POR, 1 },
+		{ USB_PHY_HS_PHY_CTRL_COMMON0, PHY_ENABLE, 1 },
+		{ USB_PHY_CFG1, PLL_EN, 0 },
+		{ USB_PHY_FSEL_SEL, FSEL_SEL, 1 },
+	};
+	static const struct m31_phy_tbl_entry override[] = {
+		{ USB_PHY_XCFGI_39_32, HSTX_PE, 0 },
+		{ USB_PHY_XCFGI_71_64, HSTX_SWING, 7 },
+		{ USB_PHY_XCFGI_31_24, HSTX_SLEW, 0 },
+		{ USB_PHY_XCFGI_7_0, PLL_LOCK_TIME, 0 },
+	};
+	static const struct m31_phy_tbl_entry reset_seq[] = {
+		{ USB_PHY_HS_PHY_CTRL2, USB2_SUSPEND_N_SEL, 1 },
+		{ USB_PHY_HS_PHY_CTRL2, USB2_SUSPEND_N, 1 },
+		{ USB_PHY_UTMI_CTRL0, SLEEPM, 1 },
+		{ USB_PHY_HS_PHY_CTRL_COMMON0, SIDDQ_SEL, 1 },
+		{ USB_PHY_HS_PHY_CTRL_COMMON0, SIDDQ, 0 },
+		{ USB_PHY_UTMI_CTRL5, POR, 0 },
+		{ USB_PHY_HS_PHY_CTRL2, USB2_SUSPEND_N_SEL, 0 },
+		{ USB_PHY_CFG0, CMN_CTRL_OVERRIDE_EN, 0 },
+	};
 
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_UTMI_CTRL5, POR, POR);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_HS_PHY_CTRL_COMMON0,
-					 PHY_ENABLE | RETENABLEN, PHY_ENABLE | RETENABLEN);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_APB_ACCESS_CMD,
-					 APB_LOGIC_RESET, APB_LOGIC_RESET);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, UTMI_PHY_CMN_CTRL0, TESTBURNIN, 0);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_FSEL_SEL,
-					 FSEL_SEL, FSEL_SEL);
-
-	/* update ref_clk related registers */
-	ret = qcom_eusb2_ref_clk_init(qcom_snps_eusb2);
+	ret = m31_write_sequence(base, setup, ARRAY_SIZE(setup));
+	if (ret)
+		return ret;
+	ret = m31_write_readback(base, USB_PHY_HS_PHY_CTRL_COMMON0, FSEL_MASK,
+				 M31_FSEL_38_4_MHZ_VAL);
+	if (ret)
+		return ret;
+	ret = m31_write_sequence(base, override, ARRAY_SIZE(override));
+	if (ret)
+		return ret;
+	ret = m31_write_sequence(base, reset_seq, ARRAY_SIZE(reset_seq));
 	if (ret)
 		return ret;
 
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_CFG_CTRL_1,
-					 PHY_CFG_PLL_CPBIAS_CNTRL_MASK,
-					 FIELD_PREP(PHY_CFG_PLL_CPBIAS_CNTRL_MASK, 0x1));
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_CFG_CTRL_4,
-					 PHY_CFG_PLL_INT_CNTRL_MASK,
-					 FIELD_PREP(PHY_CFG_PLL_INT_CNTRL_MASK, 0x8));
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_CFG_CTRL_4,
-					 PHY_CFG_PLL_GMP_CNTRL_MASK,
-					 FIELD_PREP(PHY_CFG_PLL_GMP_CNTRL_MASK, 0x1));
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_CFG_CTRL_5,
-					 PHY_CFG_PLL_PROP_CNTRL_MASK,
-					 FIELD_PREP(PHY_CFG_PLL_PROP_CNTRL_MASK, 0x10));
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_CFG_CTRL_6,
-					 PHY_CFG_PLL_VCO_CNTRL_MASK,
-					 FIELD_PREP(PHY_CFG_PLL_VCO_CNTRL_MASK, 0x0));
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_CFG_CTRL_5,
-					 PHY_CFG_PLL_VREF_TUNE_MASK,
-					 FIELD_PREP(PHY_CFG_PLL_VREF_TUNE_MASK, 0x1));
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_HS_PHY_CTRL2,
-					 VBUS_DET_EXT_SEL, VBUS_DET_EXT_SEL);
-
-	/* set default parameters */
-	qcom_eusb2_default_parameters(qcom_snps_eusb2);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_HS_PHY_CTRL2,
-					 USB2_SUSPEND_N_SEL | USB2_SUSPEND_N,
-					 USB2_SUSPEND_N_SEL | USB2_SUSPEND_N);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_UTMI_CTRL0, SLEEPM, SLEEPM);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_HS_PHY_CTRL_COMMON0,
-					 SIDDQ_SEL, SIDDQ_SEL);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_HS_PHY_CTRL_COMMON0,
-					 SIDDQ, 0);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_UTMI_CTRL5, POR, 0);
-
-	qcom_snps_eusb2_hsphy_write_mask(qcom_snps_eusb2->base, USB_PHY_HS_PHY_CTRL2,
-					 USB2_SUSPEND_N_SEL, 0);
-
+	printf("EUSB2DBG m31 init ok common0=%08x cfg0=%08x\n",
+	       readl(base + 0x54), readl(base + 0x94));
 	return 0;
 }
 
@@ -311,6 +334,8 @@ static int qcom_snps_eusb2_phy_power_on(struct phy *phy)
 	clk_prepare_enable(qcom_snps_eusb2->ref_clk);
 	printf("EUSB2DBG after clk: tcsr_usb2=%08x\n", readl(0xf204008 + 0x2000));
 
+	reset_assert_bulk(&qcom_snps_eusb2->resets);
+	udelay(5);
 	ret = reset_deassert_bulk(&qcom_snps_eusb2->resets);
 	printf("EUSB2DBG after reset: %d\n", ret);
 	if (ret)
@@ -377,6 +402,9 @@ static struct phy_ops qcom_snps_eusb2_phy_ops = {
 static const struct udevice_id qcom_snps_eusb2_phy_ids[] = {
 	{
 		.compatible = "qcom,sm8550-snps-eusb2-phy",
+	},
+	{
+		.compatible = "qcom,sm8750-m31-eusb2-phy",
 	},
 	{}
 };
