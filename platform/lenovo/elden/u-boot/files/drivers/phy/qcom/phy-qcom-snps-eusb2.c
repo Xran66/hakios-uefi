@@ -331,6 +331,20 @@ static int qcom_snps_eusb2_phy_power_on(struct phy *phy)
 	ret = regulator_set_enable(qcom_snps_eusb2->vdda12, true);
 	printf("EUSB2DBG vdda12 on=%d\n", ret);
 
+	/* PTN3222 eUSB2->USB2 redriver between this PHY and the Type-C port */
+	{
+		struct phy repeater;
+		int rret = generic_phy_get_by_index(phy->dev, 0, &repeater);
+
+		printf("EUSB2DBG repeater get=%d\n", rret);
+		if (!rret) {
+			rret = generic_phy_init(&repeater);
+			printf("EUSB2DBG repeater init=%d\n", rret);
+			rret = generic_phy_power_on(&repeater);
+			printf("EUSB2DBG repeater power_on=%d\n", rret);
+		}
+	}
+
 	clk_prepare_enable(qcom_snps_eusb2->ref_clk);
 	printf("EUSB2DBG after clk: tcsr_usb2=%08x\n", readl(0xf204008 + 0x2000));
 
