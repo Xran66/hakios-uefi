@@ -882,8 +882,7 @@ static int initf_upl(void)
  * the last stage reached is visible on a photo of the screen. Only used for
  * bring-up (remove before any real boot test).
  */
-__attribute__((noinline))
-static void elden_paint(u32 color)
+static void __attribute__((noinline)) elden_paint(u32 color)
 {
 	volatile u32 *fb = (volatile u32 *)0xfc800000UL;
 	u32 i;
