@@ -331,17 +331,51 @@ static int qcom_snps_eusb2_phy_power_on(struct phy *phy)
 	ret = regulator_set_enable(qcom_snps_eusb2->vdda12, true);
 	printf("EUSB2DBG vdda12 on=%d\n", ret);
 
-	/* PTN3222 eUSB2->USB2 redriver between this PHY and the Type-C port */
+	/*
+	 * PTN3222 eUSB2->USB2 redriver.  Its DT node sits under I2C5, whose
+	 * GENI controller does not probe in U-Boot, so drive the repeater
+	 * directly from its ofnode: supplies + reset GPIO are all the Linux
+	 * driver does (no I2C register writes needed).
+	 */
 	{
-		struct phy repeater;
-		int rret = generic_phy_get_by_index(phy->dev, 0, &repeater);
+		ofnode rnode = ofnode_parse_phandle(dev_ofnode(phy->dev),
+						   "phys", 0);
 
-		printf("EUSB2DBG repeater get=%d\n", rret);
-		if (!rret) {
-			rret = generic_phy_init(&repeater);
-			printf("EUSB2DBG repeater init=%d\n", rret);
-			rret = generic_phy_power_on(&repeater);
-			printf("EUSB2DBG repeater power_on=%d\n", rret);
+		printf("EUSB2DBG repeater node=%s\n",
+		       ofnode_valid(rnode) ? "ok" : "missing");
+		if (ofnode_valid(rnode)) {
+			int i;
+			const char *supplies[] = { "vdd3v3-supply",
+						  "vdd1v8-supply" };
+
+			for (i = 0; i < 2; i++) {
+				ofnode snode = ofnode_parse_phandle(rnode,
+								supplies[i], 0);
+				struct udevice *rdev = NULL;
+				int rret = -EINVAL;
+
+				if (ofnode_valid(snode))
+					rret = uclass_get_device_by_ofnode(
+						UCLASS_REGULATOR, snode, &rdev);
+				printf("EUSB2DBG rptr %s dev=%d\n",
+				       supplies[i], rret);
+				if (!rret)
+					regulator_set_enable(rdev, true);
+			}
+			{
+				struct gpio_desc rreset;
+				int rret = gpio_request_by_name_nodev(
+					rnode, "reset-gpios", 0, &rreset,
+					GPIOD_IS_OUT);
+
+				printf("EUSB2DBG rptr reset=%d\n", rret);
+				if (!rret) {
+					udelay(1000);
+					/* GPIO_ACTIVE_LOW: 0 = out of reset */
+					dm_gpio_set_value(&rreset, 0);
+					printf("EUSB2DBG rptr deasserted\n");
+				}
+			}
 		}
 	}
 
