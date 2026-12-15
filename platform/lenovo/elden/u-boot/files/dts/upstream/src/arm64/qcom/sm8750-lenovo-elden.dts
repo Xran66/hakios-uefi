@@ -343,157 +343,13 @@
 			};
 		};
 
-		gpuss0-thermal {
-			polling-delay-passive = <100>;
 
-			trips {
-				gpuss0_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
 
-			cooling-maps {
-				map0 {
-					trip = <&gpuss0_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
 
-		gpuss1-thermal {
-			polling-delay-passive = <100>;
 
-			trips {
-				gpuss1_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
 
-			cooling-maps {
-				map0 {
-					trip = <&gpuss1_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
 
-		gpuss2-thermal {
-			polling-delay-passive = <100>;
 
-			trips {
-				gpuss2_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
-
-			cooling-maps {
-				map0 {
-					trip = <&gpuss2_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
-
-		gpuss3-thermal {
-			polling-delay-passive = <100>;
-
-			trips {
-				gpuss3_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
-
-			cooling-maps {
-				map0 {
-					trip = <&gpuss3_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
-
-		gpuss4-thermal {
-			polling-delay-passive = <100>;
-
-			trips {
-				gpuss4_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
-
-			cooling-maps {
-				map0 {
-					trip = <&gpuss4_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
-
-		gpuss5-thermal {
-			polling-delay-passive = <100>;
-
-			trips {
-				gpuss5_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
-
-			cooling-maps {
-				map0 {
-					trip = <&gpuss5_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
-
-		gpuss6-thermal {
-			polling-delay-passive = <100>;
-
-			trips {
-				gpuss6_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
-
-			cooling-maps {
-				map0 {
-					trip = <&gpuss6_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
-
-		gpuss7-thermal {
-			polling-delay-passive = <100>;
-
-			trips {
-				gpuss7_passive: passive {
-					temperature = <105000>;
-					hysteresis = <5000>;
-					type = "passive";
-				};
-			};
-
-			cooling-maps {
-				map0 {
-					trip = <&gpuss7_passive>;
-					cooling-device = <&gpu THERMAL_NO_LIMIT THERMAL_NO_LIMIT>;
-				};
-			};
-		};
 	};
 
 
@@ -592,83 +448,6 @@
 		};
 	};
 
-	pmic_glink: pmic-glink {
-		compatible = "qcom,sm8750-pmic-glink",
-			     "qcom,sm8550-pmic-glink",
-			     "qcom,pmic-glink";
-		#address-cells = <1>;
-		#size-cells = <0>;
-		orientation-gpios = <&tlmm 61 GPIO_ACTIVE_HIGH>;
-		qcom,battery-current-inverted;
-
-		/* Long edge */
-		connector@0 {
-			compatible = "usb-c-connector";
-			reg = <0>;
-
-			power-role = "dual";
-			data-role = "dual";
-
-			ports {
-				#address-cells = <1>;
-				#size-cells = <0>;
-
-				port@0 {
-					reg = <0>;
-
-					pmic_glink_hs_in: endpoint {
-						remote-endpoint = <&usb_dwc3_hs>;
-					};
-				};
-
-				port@1 {
-					reg = <1>;
-
-					pmic_glink_ss_in: endpoint {
-						remote-endpoint = <&usb_dp_qmpphy_out>;
-					};
-				};
-
-				port@2 {
-					reg = <2>;
-
-					pmic_glink_sbu: endpoint {
-						remote-endpoint = <&fsa4480_sbu_mux>;
-					};
-				};
-			};
-		};
-
-		/* Short edge */
-		connector@1 {
-			compatible = "usb-c-connector";
-			reg = <1>;
-
-			power-role = "dual";
-			data-role = "dual";
-
-			ports {
-				#address-cells = <1>;
-				#size-cells = <0>;
-
-				port@0 {
-					reg = <0>;
-
-					pmic_glink_hs_c2_in: endpoint {
-						remote-endpoint = <&usb_dwc3_hs2>;
-					};
-				};
-
-				port@1 {
-					reg = <1>;
-
-					pmic_glink_hs_sbu: endpoint {
-						remote-endpoint = <&fsa4480_hs_sbu_mux>;
-					};
-				};
-			};
-		};
-	};
 
 	/* WCN7861 uses the WCN7850 rails plus a Peach-specific AOSS setup. */
 	wcn7861-pmu {
@@ -1302,37 +1081,7 @@
 &i2c5 {
 	status = "okay";
 
-	typec-mux@42 {
-		compatible = "fcs,fsa4480";
-		reg = <0x42>;
 
-		vcc-supply = <&vreg_bob1>;
-
-		mode-switch;
-		orientation-switch;
-
-		port {
-			fsa4480_hs_sbu_mux: endpoint {
-				remote-endpoint = <&pmic_glink_hs_sbu>;
-			};
-		};
-	};
-
-	typec-mux@43 {
-		compatible = "fcs,fsa4480";
-		reg = <0x43>;
-
-		vcc-supply = <&vreg_bob1>;
-
-		mode-switch;
-		orientation-switch;
-
-		port {
-			fsa4480_sbu_mux: endpoint {
-				remote-endpoint = <&pmic_glink_sbu>;
-			};
-		};
-	};
 
 	eusb_repeater: redriver@4f {
 		compatible = "nxp,ptn3222"; /* PTN3222DUK */
@@ -1517,7 +1266,6 @@
 
 &pm8550_flash {
 	status = "okay";
-	power-supplies = <&pmic_glink>;
 	qcom,battery-current-limit-microamp = <4500000>;
 	qcom,battery-voltage-min-microvolt = <2850000>;
 
