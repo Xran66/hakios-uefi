@@ -537,10 +537,19 @@ static int msm_serial_probe(struct udevice *dev)
 
 	elden_paint(0x00102030, 60);
 	clk = devm_clk_get_optional(dev, NULL);
-	if (IS_ERR(clk))
+	if (IS_ERR(clk)) {
 		dev_dbg(dev, "Couldn't find UART clock: %ld", PTR_ERR(clk));
-	else
+		/*
+		 * No SM8750 GCC driver in this build, so clk_get() fails with
+		 * an error pointer (not -ENOENT). clk_enable() would then
+		 * dereference it via clk_valid() and data-abort. Drop it to
+		 * NULL: clk_enable()/clk_set_rate() accept NULL, and the debug
+		 * UART's QUP clock was already left running by the bootloader.
+		 */
+		clk = NULL;
+	} else {
 		priv->se = clk;
+	}
 
 	/* Try enable clock */
 	clk_enable(clk);
