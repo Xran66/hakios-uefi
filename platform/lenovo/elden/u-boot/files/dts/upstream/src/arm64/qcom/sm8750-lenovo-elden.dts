@@ -1654,6 +1654,9 @@
 };
 
 &ufs_mem_phy {
+	/* phy-qcom-qmp-ufs.c has no sm8750 entry; sm8650 is the same QMP v6. */
+	compatible = "qcom,sm8650-qmp-ufs-phy", "qcom,sm8750-qmp-ufs-phy";
+
 	vdda-phy-supply = <&vreg_l1j_0p91>;
 	vdda-pll-supply = <&vreg_l3g_1p2>;
 
