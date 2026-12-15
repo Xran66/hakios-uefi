@@ -259,7 +259,9 @@ static int tcsrcc_sm8750_clk_enable(struct clk *clk)
 {
 	struct msm_clk_priv *priv = dev_get_priv(clk->dev);
 
+	printf("TCSRDBG enable id=%lu base=%llx\n", clk->id, priv->base);
 	qcom_gate_clk_en(priv, clk->id);
+	printf("TCSRDBG after: %08x\n", readl(priv->base + 0x2000));
 
 	return 0;
 }

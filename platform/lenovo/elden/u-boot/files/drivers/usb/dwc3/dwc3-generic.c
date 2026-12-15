@@ -553,6 +553,8 @@ static void elden_dump_gcc_usb(const char *tag)
 	printf("USBDBG[%s] TCSR usb2=%08x usb3=%08x  EUSB2 common0=%08x cfg0=%08x fsel=%08x\n",
 	       tag, readl(t + 0x2000), readl(t + 0x3000),
 	       readl(p + 0x54), readl(p + 0x94), readl(p + 0xb8));
+	printf("USBDBG[%s] GCC QUSB2PHY_BCR=%08x USB30_BCR=%08x\n",
+	       tag, readl(g + 0x12000), readl(g + 0x39000));
 	printf("USBDBG[%s] DWC3 ID=%08x GCTL=%08x DCTL=%08x GU2PHY=%08x GU3PIPE=%08x HWPARAM3=%08x\n",
 	       tag, readl(u + 0xc120), readl(u + 0xc110), readl(u + 0xc704),
 	       readl(u + 0xc200), readl(u + 0xc2c0), readl(u + 0xc14c));
