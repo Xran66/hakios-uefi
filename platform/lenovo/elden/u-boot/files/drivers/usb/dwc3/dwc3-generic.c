@@ -8,6 +8,7 @@
  */
 
 #include <dm.h>
+#include <asm/io.h>
 #include <reset.h>
 #include <asm/gpio.h>
 #include <dm/device_compat.h>
@@ -121,11 +122,14 @@ static int dwc3_generic_probe(struct udevice *dev,
 	priv->base = map_physmem(plat->base, DWC3_OTG_REGS_END, MAP_NOCACHE);
 	dwc3->regs = priv->base + DWC3_GLOBALS_REGS_START;
 
+	elden_dump_gcc_usb("pre-init");
 	rc =  dwc3_init(dwc3);
 	if (rc) {
+		elden_dump_gcc_usb("init-fail");
 		unmap_physmem(priv->base, MAP_NOCACHE);
 		return rc;
 	}
+	elden_dump_gcc_usb("init-ok");
 
 	return 0;
 }
@@ -523,6 +527,33 @@ struct dwc3_glue_ops qcom_flat_dt_ops = {
 struct dwc3_glue_ops qcom_sm8750_ops = {
 	.glue_get_ctrl_dev = dwc3_flat_dt_get_ctrl_dev,
 };
+
+/*
+ * ELDEN bring-up dump: register state of the GCC USB/UFS block and of the
+ * DWC3 core. Printed right before/after dwc3_init() so the screen shows why
+ * the core soft reset fails.
+ */
+static void elden_dump_gcc_usb(const char *tag)
+{
+	phys_addr_t g = 0x100000;
+	phys_addr_t u = 0xa600000;
+	phys_addr_t t = 0xf204008;
+	phys_addr_t p = 0x88e3000;
+
+	printf("USBDBG[%s] GCC PLLVOTE=%08x\n", tag, readl(g + 0x52020));
+	printf("USBDBG[%s] GCC MSTR gate=%08x rcg=%08x  CFGNOC=%08x AGGRE=%08x SLEEP=%08x MOCK=%08x\n",
+	       tag, readl(g + 0x39018), readl(g + 0x39034), readl(g + 0x3908c),
+	       readl(g + 0x39090), readl(g + 0x39028), readl(g + 0x3902c));
+	printf("USBDBG[%s] GCC GDSC=%08x BCR=%08x  PHYAUX=%08x COMAUX=%08x PIPE=%08x\n",
+	       tag, readl(g + 0x39004), readl(g + 0x39000), readl(g + 0x39064),
+	       readl(g + 0x39068), readl(g + 0x3906c));
+	printf("USBDBG[%s] TCSR usb2=%08x usb3=%08x  EUSB2 common0=%08x cfg0=%08x fsel=%08x\n",
+	       tag, readl(t + 0x2000), readl(t + 0x3000),
+	       readl(p + 0x54), readl(p + 0x94), readl(p + 0xb8));
+	printf("USBDBG[%s] DWC3 ID=%08x GCTL=%08x DCTL=%08x GU2PHY=%08x GU3PIPE=%08x HWPARAM3=%08x\n",
+	       tag, readl(u + 0xc120), readl(u + 0xc110), readl(u + 0xc704),
+	       readl(u + 0xc200), readl(u + 0xc2c0), readl(u + 0xc14c));
+}
 
 struct dwc3_glue_ops rk_ops = {
 	.glue_get_ctrl_dev = dwc3_flat_dt_get_ctrl_dev,

@@ -64,6 +64,7 @@ static ulong sm8750_set_rate(struct clk *clk, ulong rate)
 
 	switch (clk->id) {
 	case GCC_USB30_PRIM_MASTER_CLK:
+		setbits_le32(priv->base + 0x52020, BIT(0));
 		freq = qcom_find_freq(ftbl_gcc_usb30_prim_master_clk_src, rate);
 		clk_rcg_set_rate_mnd(priv->base, 0x39030,
 				     freq->pre_div, freq->m, freq->n,
@@ -132,6 +133,24 @@ static const struct gate_clk sm8750_clks[] = {
 static int sm8750_enable(struct clk *clk)
 {
 	struct msm_clk_priv *priv = dev_get_priv(clk->dev);
+
+	/*
+	 * The RCG parents (GPLL0 = bit 0, GPLL4 = bit 4 of the PLL vote
+	 * register at 0x52020) are not guaranteed to be left on by the
+	 * bootloader; vote them in before using the branches.
+	 */
+	switch (clk->id) {
+	case GCC_USB30_PRIM_MASTER_CLK:
+	case GCC_USB3_PRIM_PHY_AUX_CLK:
+		setbits_le32(priv->base + 0x52020, BIT(0));
+		break;
+	case GCC_UFS_PHY_AXI_CLK:
+	case GCC_UFS_PHY_UNIPRO_CORE_CLK:
+		setbits_le32(priv->base + 0x52020, BIT(4));
+		break;
+	default:
+		break;
+	}
 
 	switch (clk->id) {
 	case GCC_AGGRE_USB3_PRIM_AXI_CLK:
