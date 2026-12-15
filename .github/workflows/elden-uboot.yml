@@ -83,15 +83,17 @@ jobs:
             --u-boot build/u-boot-elden/u-boot.bin \
             --loader "$LOADER" \
             --dtb "$DTB" \
+            --hkub-output build/hakios-container.hkub \
             -o build/hakios-elden.img
-          ls -la build/hakios-elden.img
-          sha256sum build/hakios-elden.img
+          ls -la build/hakios-elden.img build/hakios-container.hkub
+          sha256sum build/hakios-elden.img build/hakios-container.hkub
 
       - uses: actions/upload-artifact@v4
         with:
           name: hakios-elden-uboot-${{ github.run_id }}
           path: |
             build/hakios-elden.img
+            build/hakios-container.hkub
             build/u-boot-elden/u-boot.bin
             build/u-boot-elden/arch/arm/dts/sm8750-lenovo-elden.dtb
             build/u-boot-elden/.config
