@@ -140,10 +140,13 @@ ENTRY(_main)
 	b.ne	9b
 
 
-	/* ELDEN-PROBE HX: colour = (x18 >> 8) & 0xffffff */
+	/* ELDEN-PROBE HX: colour = ((x18 >> 8) & 0xffffff) | 0x800000
+	 * the OR'd bit marks "HX really ran" so this cannot be confused
+	 * with probe H's green (0x8000ff00 has R=0, this has R>=0x80) */
 	lsr	x10, x18, #8
 	lsl	w10, w10, #8
 	lsr	w10, w10, #8
+	orr	w10, w10, #0x800000
 	movz	x11, #0xfc80, lsl #16
 	mov	x12, #0x80000
 9:	str	w10, [x11], #4
