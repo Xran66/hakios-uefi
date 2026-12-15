@@ -147,11 +147,37 @@ ENTRY(_main)
  */
 	ldr	x0, [x18, #GD_START_ADDR_SP]	/* x0 <- gd->start_addr_sp */
 	bic	sp, x0, #0xf	/* 16-byte alignment for ABI compliance */
+
+	/* ELDEN-PROBE H1 after sp set: paint 2MB @0xfc800000 = 0x00ffff80 */
+	ldr	w10, =0xffff80
+	movz	x11, #0xfc80, lsl #16
+	mov	x12, #0x80000
+9:	str	w10, [x11], #4
+	subs	x12, x12, #1
+	b.ne	9b
+
 	ldr	x18, [x18, #GD_NEW_GD]		/* x18 <- gd->new_gd */
+
+	/* ELDEN-PROBE H2 after new_gd load: paint 2MB @0xfc800000 = 0x0080ffff */
+	ldr	w10, =0x80ffff
+	movz	x11, #0xfc80, lsl #16
+	mov	x12, #0x80000
+9:	str	w10, [x11], #4
+	subs	x12, x12, #1
+	b.ne	9b
+
 
 	/* Skip relocation in case gd->gd_flags & GD_FLG_SKIP_RELOC */
 	ldr	x0, [x18, #GD_FLAGS]		/* x0 <- gd->flags */
 	tbnz	x0, 11, relocation_return	/* GD_FLG_SKIP_RELOC is bit 11 */
+
+	/* ELDEN-PROBE H3 after flags check: paint 2MB @0xfc800000 = 0x00ff80ff */
+	ldr	w10, =0xff80ff
+	movz	x11, #0xfc80, lsl #16
+	mov	x12, #0x80000
+9:	str	w10, [x11], #4
+	subs	x12, x12, #1
+	b.ne	9b
 
 	adr	lr, relocation_return
 #if CONFIG_POSITION_INDEPENDENT
@@ -171,6 +197,15 @@ ENTRY(_main)
 	ldr	x9, [x18, #GD_RELOC_OFF]	/* x9 <- gd->reloc_off */
 	add	lr, lr, x9	/* new return address after relocation */
 	ldr	x0, [x18, #GD_RELOCADDR]	/* x0 <- gd->relocaddr */
+
+	/* ELDEN-PROBE H4 before b relocate_code: paint 2MB @0xfc800000 = 0x00ffc000 */
+	ldr	w10, =0xffc000
+	movz	x11, #0xfc80, lsl #16
+	mov	x12, #0x80000
+9:	str	w10, [x11], #4
+	subs	x12, x12, #1
+	b.ne	9b
+
 	b	relocate_code
 
 relocation_return:
