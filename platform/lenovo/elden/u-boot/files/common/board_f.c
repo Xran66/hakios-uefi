@@ -890,10 +890,10 @@ static noinline void elden_paint(u32 color, u32 bars)
 	for (i = 0; i < 0x80000; i++)
 		fb[i] = color;
 	for (i = 0; i < bars; i++) {
-		volatile u32 *p = fb + i * 0x2000;   /* 32 KiB pitch */
+		volatile u32 *p = fb + i * 0x1000;   /* 16 KiB pitch */
 		u32 j;
 
-		for (j = 0; j < 0x1000; j++)        /* 16 KiB white block */
+		for (j = 0; j < 0x800; j++)         /* 8 KiB white block */
 			p[j] = 0x00ffffff;
 	}
 }

@@ -78,11 +78,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #7
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -117,11 +117,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #8
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -142,11 +142,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #9
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -167,11 +167,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #10
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -195,11 +195,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #11
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -219,11 +219,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #12
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -245,11 +245,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #13
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -274,11 +274,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #14
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -297,11 +297,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #15
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -320,11 +320,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #16
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -346,11 +346,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #17
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -386,11 +386,11 @@ ENTRY(_main)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #18
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -411,11 +411,11 @@ relocation_return:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #19
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -466,11 +466,11 @@ clear_loop:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #20
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b

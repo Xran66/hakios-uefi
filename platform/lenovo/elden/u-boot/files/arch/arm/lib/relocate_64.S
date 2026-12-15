@@ -33,11 +33,11 @@ ENTRY(relocate_code)
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #21
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -88,11 +88,11 @@ copy_loop:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #22
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -132,11 +132,11 @@ fixnext:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #23
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -155,11 +155,11 @@ relocate_done:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #24
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b

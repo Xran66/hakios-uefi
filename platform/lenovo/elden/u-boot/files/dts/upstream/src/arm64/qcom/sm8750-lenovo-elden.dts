@@ -1622,6 +1622,11 @@
 	};
 };
 
+&uart7 {
+	/* U-Boot console: GENI UART7 @ 0xa9c000. Disabled in sm8750.dtsi. */
+	status = "okay";
+};
+
 &uart14 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&qup_uart14_default>, <&qup_uart14_cts_rts>;

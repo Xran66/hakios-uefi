@@ -70,11 +70,11 @@ save_boot_params_ret:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #1
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -136,11 +136,11 @@ pie_fixup_done:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #2
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -200,11 +200,11 @@ pie_fixup_done:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #3
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -240,11 +240,11 @@ pie_fixup_done:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #4
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -272,11 +272,11 @@ pie_fixup_done:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #5
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
@@ -326,11 +326,11 @@ master_cpu:
 	movz	x12, #0xfc80, lsl #16
 	ldr	w13, =0x00ffffff
 	mov	x14, #6
-8:	mov	x15, #0x1000
+8:	mov	x15, #0x800
 7:	str	w13, [x12], #4
 	subs	x15, x15, #1
 	b.ne	7b
-	movz	x15, #0x4000
+	movz	x15, #0x2000
 	add	x12, x12, x15
 	subs	x14, x14, #1
 	b.ne	8b
