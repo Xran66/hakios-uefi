@@ -139,6 +139,17 @@ ENTRY(_main)
 	subs	x11, x11, #1
 	b.ne	9b
 
+
+	/* ELDEN-PROBE HX: colour = (x18 >> 8) & 0xffffff */
+	lsr	x10, x18, #8
+	lsl	w10, w10, #8
+	lsr	w10, w10, #8
+	movz	x11, #0xfc80, lsl #16
+	mov	x12, #0x80000
+9:	str	w10, [x11], #4
+	subs	x12, x12, #1
+	b.ne	9b
+
 #if !defined(CONFIG_XPL_BUILD)
 /*
  * Set up intermediate environment (new sp and gd) and call
