@@ -146,6 +146,15 @@ ENTRY(_main)
  * 'here' but relocated.
  */
 	ldr	x0, [x18, #GD_START_ADDR_SP]	/* x0 <- gd->start_addr_sp */
+
+	/* ELDEN-PROBE H0 after ldr start_addr_sp */
+	ldr	w10, =0x80
+	movz	x11, #0xfc80, lsl #16
+	mov	x12, #0x80000
+9:	str	w10, [x11], #4
+	subs	x12, x12, #1
+	b.ne	9b
+
 	bic	sp, x0, #0xf	/* 16-byte alignment for ABI compliance */
 
 	/* ELDEN-PROBE H1 after sp set: paint 2MB @0xfc800000 = 0x00ffff80 */
