@@ -29,6 +29,19 @@ ENTRY(relocate_code)
 	subs	x12, x12, #1
 	b.ne	9b
 
+	/* bars: 21 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #21
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 	stp	x29, x30, [sp, #-32]!	/* create a stack frame */
 	mov	x29, sp
 	str	x0, [sp, #16]
@@ -71,6 +84,19 @@ copy_loop:
 	subs	x12, x12, #1
 	b.ne	9b
 
+	/* bars: 22 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #22
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 
 	/*
 	 * Fix .rela.dyn relocations
@@ -102,6 +128,19 @@ fixnext:
 	subs	x12, x12, #1
 	b.ne	9b
 
+	/* bars: 23 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #23
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 relocate_done:
 
 	/* ELDEN-PROBE R4 relocate_done */
@@ -111,6 +150,19 @@ relocate_done:
 9:	str	w10, [x11], #4
 	subs	x12, x12, #1
 	b.ne	9b
+
+	/* bars: 24 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #24
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 	switch_el x1, 3f, 2f, 1f
 	bl	hang

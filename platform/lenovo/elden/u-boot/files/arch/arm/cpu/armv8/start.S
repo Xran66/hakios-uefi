@@ -66,6 +66,19 @@ save_boot_params_ret:
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 1 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #1
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 #if CONFIG_POSITION_INDEPENDENT && !defined(CONFIG_XPL_BUILD)
 	/* Verify that we're 4K aligned.  */
 	adr	x0, _start
@@ -119,6 +132,19 @@ pie_fixup_done:
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 2 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #2
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 
 #if defined(CONFIG_ARMV8_SPL_EXCEPTION_VECTORS) || !defined(CONFIG_XPL_BUILD)
 .macro	set_vbar, regname, reg
@@ -170,6 +196,19 @@ pie_fixup_done:
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 3 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #3
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 
 	/*
 	 * Enable SMPEN bit for coherency.
@@ -197,6 +236,19 @@ pie_fixup_done:
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 4 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #4
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 
 	/*
 	 * Cache/BPB/TLB Invalidate
@@ -215,6 +267,19 @@ pie_fixup_done:
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
 	b.ne	9b
+
+	/* bars: 5 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #5
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 
 #if defined(CONFIG_ARMV8_SPIN_TABLE) && !defined(CONFIG_XPL_BUILD)
@@ -256,6 +321,19 @@ master_cpu:
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
 	b.ne	9b
+
+	/* bars: 6 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #6
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 	bl	_main
 

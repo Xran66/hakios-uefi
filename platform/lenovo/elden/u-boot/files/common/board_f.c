@@ -882,13 +882,20 @@ static int initf_upl(void)
  * the last stage reached is visible on a photo of the screen. Only used for
  * bring-up (remove before any real boot test).
  */
-static noinline void elden_paint(u32 color)
+static noinline void elden_paint(u32 color, u32 bars)
 {
 	volatile u32 *fb = (volatile u32 *)0xfc800000UL;
 	u32 i;
 
 	for (i = 0; i < 0x80000; i++)
 		fb[i] = color;
+	for (i = 0; i < bars; i++) {
+		volatile u32 *p = fb + i * 0x2000;   /* 32 KiB pitch */
+		u32 j;
+
+		for (j = 0; j < 0x1000; j++)        /* 16 KiB white block */
+			p[j] = 0x00ffffff;
+	}
 }
 
 static void initcall_run_f(void)
@@ -898,41 +905,41 @@ static void initcall_run_f(void)
 	 * For simplicity it should remain an ordered list of function calls.
 	 */
 	INITCALL(setup_mon_len);
-	elden_paint(0x00c0ffff);
+	elden_paint(0x00c0ffff, 25);
 #if CONFIG_IS_ENABLED(OF_CONTROL)
 	INITCALL(fdtdec_setup);
-	elden_paint(0x0000c0ff);
+	elden_paint(0x0000c0ff, 26);
 #endif
 #if CONFIG_IS_ENABLED(TRACE_EARLY)
 	INITCALL(trace_early_init);
 #endif
 	INITCALL(initf_malloc);
-	elden_paint(0x0000ffc0);
+	elden_paint(0x0000ffc0, 27);
 	INITCALL(initf_upl);
 	INITCALL(log_init);
-	elden_paint(0x00c0ff00);
+	elden_paint(0x00c0ff00, 28);
 	INITCALL(initf_bootstage);
-	elden_paint(0x00ffc000); /* uses its own timer, so does not need DM */
+	elden_paint(0x00ffc000, 29); /* uses its own timer, so does not need DM */
 	INITCALL(event_init);
-	elden_paint(0x00ff00c0);
+	elden_paint(0x00ff00c0, 30);
 	INITCALL(bloblist_maybe_init);
-	elden_paint(0x00c000ff);
+	elden_paint(0x00c000ff, 31);
 	INITCALL(setup_spl_handoff);
-	elden_paint(0x00ffc0c0);
+	elden_paint(0x00ffc0c0, 32);
 #if CONFIG_IS_ENABLED(CONSOLE_RECORD_INIT_F)
 	INITCALL(console_record_init);
-	elden_paint(0x00c0c0ff);
+	elden_paint(0x00c0c0ff, 33);
 #endif
 	INITCALL_EVT(EVT_FSP_INIT_F);
 	INITCALL(arch_cpu_init);
-	elden_paint(0x00c0c0c0);	/* basic arch cpu dependent setup */
+	elden_paint(0x00c0c0c0, 34);	/* basic arch cpu dependent setup */
 	INITCALL(mach_cpu_init);
-	elden_paint(0x00ffc0ff);	/* SoC/machine dependent CPU setup */
+	elden_paint(0x00ffc0ff, 35);	/* SoC/machine dependent CPU setup */
 	INITCALL(initf_dm);
-	elden_paint(0x00ffffff);
+	elden_paint(0x00ffffff, 36);
 #if CONFIG_IS_ENABLED(BOARD_EARLY_INIT_F)
 	INITCALL(board_early_init_f);
-	elden_paint(0x00008080);
+	elden_paint(0x00008080, 37);
 #endif
 #if defined(CONFIG_PPC) || defined(CONFIG_SYS_FSL_CLK) || defined(CONFIG_M68K)
 	/* get CPU and bus clocks according to the environment variable */
@@ -940,39 +947,39 @@ static void initcall_run_f(void)
 #endif
 #if !defined(CONFIG_M68K) || (defined(CONFIG_M68K) && !defined(CONFIG_MCFTMR))
 	INITCALL(timer_init);
-	elden_paint(0x00808000);		/* initialize timer */
+	elden_paint(0x00808000, 38);		/* initialize timer */
 #endif
 #if CONFIG_IS_ENABLED(BOARD_POSTCLK_INIT)
 	INITCALL(board_postclk_init);
 #endif
 	INITCALL(env_init);
-	elden_paint(0x00800080);		/* initialize environment */
+	elden_paint(0x00800080, 39);		/* initialize environment */
 	INITCALL(init_baud_rate);
-	elden_paint(0x00008000);	/* initialze baudrate settings */
+	elden_paint(0x00008000, 40);	/* initialze baudrate settings */
 	INITCALL(serial_init);
-	elden_paint(0x00800000);		/* serial communications setup */
+	elden_paint(0x00800000, 41);		/* serial communications setup */
 	INITCALL(console_init_f);
-	elden_paint(0x00808080);	/* stage 1 init of console */
+	elden_paint(0x00808080, 42);	/* stage 1 init of console */
 	INITCALL(display_options);
-	elden_paint(0x00ffff80);	/* say that we are here */
+	elden_paint(0x00ffff80, 43);	/* say that we are here */
 	INITCALL(display_text_info);
-	elden_paint(0x0080ffff);	/* show debugging info if required */
+	elden_paint(0x0080ffff, 44);	/* show debugging info if required */
 	INITCALL(checkcpu);
-	elden_paint(0x00ff80ff);
+	elden_paint(0x00ff80ff, 45);
 #if CONFIG_IS_ENABLED(SYSRESET)
 	INITCALL(print_resetinfo);
 #endif
 	/* display cpu info (and speed) */
 #if CONFIG_IS_ENABLED(DISPLAY_CPUINFO)
 	INITCALL(print_cpuinfo);
-	elden_paint(0x0080ff80);
+	elden_paint(0x0080ff80, 46);
 #endif
 #if CONFIG_IS_ENABLED(DTB_RESELECT)
 	INITCALL(embedded_dtb_select);
 #endif
 #if CONFIG_IS_ENABLED(DISPLAY_BOARDINFO)
 	INITCALL(show_board_info);
-	elden_paint(0x00ff8080);
+	elden_paint(0x00ff8080, 47);
 #endif
 	WATCHDOG_INIT();
 	INITCALL_EVT(EVT_MISC_INIT_F);
@@ -982,7 +989,7 @@ static void initcall_run_f(void)
 #endif
 	INITCALL(announce_dram_init);
 	INITCALL(dram_init);
-	elden_paint(0x008080ff);		/* configure available RAM banks */
+	elden_paint(0x008080ff, 48);		/* configure available RAM banks */
 #if CONFIG_IS_ENABLED(POST)
 	INITCALL(post_init_f);
 #endif
@@ -1008,7 +1015,7 @@ static void initcall_run_f(void)
 	 *  - board info struct
 	 */
 	INITCALL(setup_dest_addr);
-	elden_paint(0x00ff0080);
+	elden_paint(0x00ff0080, 49);
 #if CONFIG_IS_ENABLED(OF_BOARD_FIXUP) && \
     !CONFIG_IS_ENABLED(OF_INITIAL_DTB_READONLY)
 	INITCALL(fix_fdt);

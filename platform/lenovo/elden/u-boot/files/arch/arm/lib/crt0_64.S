@@ -74,6 +74,19 @@ ENTRY(_main)
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 7 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #7
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 /*
  * Set up initial C runtime environment and call board_init_f(0).
  */
@@ -100,6 +113,19 @@ ENTRY(_main)
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 8 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #8
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 	mov	x0, sp
 	bl	board_init_f_alloc_reserve
 	mov	sp, x0
@@ -112,6 +138,19 @@ ENTRY(_main)
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 9 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #9
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 	/* set up gd here, outside any C code */
 	mov	x18, x0
 	bl	board_init_f_init_reserve
@@ -123,6 +162,19 @@ ENTRY(_main)
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
 	b.ne	9b
+
+	/* bars: 10 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #10
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 #if defined(CONFIG_DEBUG_UART) && CONFIG_IS_ENABLED(SERIAL)
 	bl	debug_uart_init
@@ -139,6 +191,19 @@ ENTRY(_main)
 	subs	x11, x11, #1
 	b.ne	9b
 
+	/* bars: 11 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #11
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 
 
 	/* ELDEN-PROBE HY: constant magenta 0x00ff00ff right after H.
@@ -149,6 +214,19 @@ ENTRY(_main)
 9:	str	w10, [x11], #4
 	subs	x12, x12, #1
 	b.ne	9b
+
+	/* bars: 12 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #12
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 	/* ELDEN-PROBE HX: colour = ((x18 >> 8) & 0xffffff) | 0x800000
 	 * the OR'd bit marks "HX really ran" so this cannot be confused
@@ -162,6 +240,19 @@ ENTRY(_main)
 9:	str	w10, [x11], #4
 	subs	x12, x12, #1
 	b.ne	9b
+
+	/* bars: 13 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #13
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 #if !defined(CONFIG_XPL_BUILD)
 /*
@@ -179,6 +270,19 @@ ENTRY(_main)
 	subs	x12, x12, #1
 	b.ne	9b
 
+	/* bars: 14 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #14
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 	bic	sp, x0, #0xf	/* 16-byte alignment for ABI compliance */
 
 	/* ELDEN-PROBE H1 after sp set: paint 2MB @0xfc800000 = 0x00ffff80 */
@@ -189,6 +293,19 @@ ENTRY(_main)
 	subs	x12, x12, #1
 	b.ne	9b
 
+	/* bars: 15 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #15
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 	ldr	x18, [x18, #GD_NEW_GD]		/* x18 <- gd->new_gd */
 
 	/* ELDEN-PROBE H2 after new_gd load: paint 2MB @0xfc800000 = 0x0080ffff */
@@ -198,6 +315,19 @@ ENTRY(_main)
 9:	str	w10, [x11], #4
 	subs	x12, x12, #1
 	b.ne	9b
+
+	/* bars: 16 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #16
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 
 	/* Skip relocation in case gd->gd_flags & GD_FLG_SKIP_RELOC */
@@ -211,6 +341,19 @@ ENTRY(_main)
 9:	str	w10, [x11], #4
 	subs	x12, x12, #1
 	b.ne	9b
+
+	/* bars: 17 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #17
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 	adr	lr, relocation_return
 #if CONFIG_POSITION_INDEPENDENT
@@ -239,6 +382,19 @@ ENTRY(_main)
 	subs	x12, x12, #1
 	b.ne	9b
 
+	/* bars: 18 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #18
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
+
 	b	relocate_code
 
 relocation_return:
@@ -250,6 +406,19 @@ relocation_return:
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
 	b.ne	9b
+
+	/* bars: 19 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #19
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 /*
  * Set up final (full) environment
@@ -292,6 +461,19 @@ clear_loop:
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
 	b.ne	9b
+
+	/* bars: 20 white blocks (stage id) */
+	movz	x12, #0xfc80, lsl #16
+	ldr	w13, =0x00ffffff
+	mov	x14, #20
+8:	mov	x15, #0x1000
+7:	str	w13, [x12], #4
+	subs	x15, x15, #1
+	b.ne	7b
+	movz	x15, #0x4000
+	add	x12, x12, x15
+	subs	x14, x14, #1
+	b.ne	8b
 
 	/* call board_init_r(gd_t *id, ulong dest_addr) */
 	mov	x0, x18				/* gd_t */
