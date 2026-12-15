@@ -1680,24 +1680,27 @@
 	 * pmic-glink (usb-role-switch + port-select-gpios + two typec ports),
 	 * which U-Boot does not implement, so the controller would never enter
 	 * device mode and the fastboot gadget could not bind.
+	 *
+	 * USB 2.0 only for now: the USB3/DP combo PHY in phy-qcom-qmp-combo.c
+	 * is the old sc7280 (QMP v3) programming, sm8750 needs the newer
+	 * v6/v7 sequence, so the PIPE clock never comes up and the DWC3 core
+	 * times out in its soft reset. Run on the eUSB2 HS PHY alone.
 	 */
 	dr_mode = "peripheral";
-	maximum-speed = "super-speed-plus-gen2x1";
+	maximum-speed = "high-speed";
+	phys = <&usb_hsphy>;
+	phy-names = "usb2-phy";
 
 	status = "okay";
 };
 
 &usb_dp_qmpphy {
-	/* phy-qcom-qmp-combo.c binds qcom,sc7280-qmp-usb3-dp-phy only. */
-	compatible = "qcom,sc7280-qmp-usb3-dp-phy", "qcom,sm8750-qmp-usb3-dp-phy";
-
-	vdda-phy-supply = <&vreg_l3g_1p2>;
-	vdda-pll-supply = <&vreg_l2d_0p88>;
-
-	mode-switch;
-	orientation-switch;
-
-	status = "okay";
+	/*
+	 * Disabled: U-Boot's qmp-combo driver only knows the sc7280 QMP v3
+	 * registers, which do not match sm8750's USB3/DP combo PHY. USB runs
+	 * on the eUSB2 high-speed PHY instead (see &usb above).
+	 */
+	status = "disabled";
 };
 
 
