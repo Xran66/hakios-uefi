@@ -68,7 +68,7 @@ ENTRY(_main)
 
 	/* ELDEN-PROBE G _main entry: paint 2MB @0xfc800000 = 0x00ff8000 */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xff8000
+	ldr	w10, =0xff8000
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -107,7 +107,7 @@ ENTRY(_main)
 
 	/* ELDEN-PROBE H after board_init_f: paint 2MB @0xfc800000 = 0x8000ff00 */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0x8000ff00
+	ldr	w10, =0x8000ff00
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -151,7 +151,7 @@ relocation_return:
 
 	/* ELDEN-PROBE I relocation_return: paint 2MB @0xfc800000 = 0x00ff0080 */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xff0080
+	ldr	w10, =0xff0080
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -193,7 +193,7 @@ clear_loop:
 
 	/* ELDEN-PROBE J before board_init_r: paint 2MB @0xfc800000 = 0x80ff0000 */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0x80ff0000
+	ldr	w10, =0x80ff0000
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1

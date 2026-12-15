@@ -60,7 +60,7 @@ save_boot_params_ret:
 
 	/* ELDEN-PROBE A save_boot_params_ret: paint 2MB @0xfc800000 = 0x00ff0000 */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xff0000
+	ldr	w10, =0xff0000
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -113,7 +113,7 @@ pie_fixup_done:
 #endif
 	/* ELDEN-PROBE B pie_fixup_done: paint 2MB @0xfc800000 = 0x0000ff00 */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xff00
+	ldr	w10, =0xff00
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -164,7 +164,7 @@ pie_fixup_done:
 
 	/* ELDEN-PROBE C after isb: paint 2MB @0xfc800000 = 0x000000ff */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xff
+	ldr	w10, =0xff
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -191,7 +191,7 @@ pie_fixup_done:
 
 	/* ELDEN-PROBE D after apply_core_errata: paint 2MB @0xfc800000 = 0x00ffff00 */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xffff00
+	ldr	w10, =0xffff00
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -210,7 +210,7 @@ pie_fixup_done:
 
 	/* ELDEN-PROBE E after lowlevel_init: paint 2MB @0xfc800000 = 0x00ff00ff */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xff00ff
+	ldr	w10, =0xff00ff
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
@@ -251,7 +251,7 @@ master_cpu:
 
 	/* ELDEN-PROBE F master_cpu: paint 2MB @0xfc800000 = 0x0000ffff */
 	movz	x9, #0xfc80, lsl #16
-	mov	w10, #0xffff
+	ldr	w10, =0xffff
 	mov	x11, #0x80000
 9:	str	w10, [x9], #4
 	subs	x11, x11, #1
