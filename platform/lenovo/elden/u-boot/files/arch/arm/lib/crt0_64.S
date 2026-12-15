@@ -91,12 +91,38 @@ ENTRY(_main)
 	ldr	x0, =(SYS_INIT_SP_ADDR)
 #endif
 	bic	sp, x0, #0xf	/* 16-byte alignment for ABI compliance */
+
+	/* ELDEN-PROBE G1 after sp set */
+	ldr	w10, =0x800000ff
+	movz	x9, #0xfc80, lsl #16
+	mov	x11, #0x80000
+9:	str	w10, [x9], #4
+	subs	x11, x11, #1
+	b.ne	9b
+
 	mov	x0, sp
 	bl	board_init_f_alloc_reserve
 	mov	sp, x0
+
+	/* ELDEN-PROBE G2 after alloc_reserve */
+	ldr	w10, =0x8000ff
+	movz	x9, #0xfc80, lsl #16
+	mov	x11, #0x80000
+9:	str	w10, [x9], #4
+	subs	x11, x11, #1
+	b.ne	9b
+
 	/* set up gd here, outside any C code */
 	mov	x18, x0
 	bl	board_init_f_init_reserve
+
+	/* ELDEN-PROBE G3 after init_reserve */
+	ldr	w10, =0x40ff0080
+	movz	x9, #0xfc80, lsl #16
+	mov	x11, #0x80000
+9:	str	w10, [x9], #4
+	subs	x11, x11, #1
+	b.ne	9b
 
 #if defined(CONFIG_DEBUG_UART) && CONFIG_IS_ENABLED(SERIAL)
 	bl	debug_uart_init
