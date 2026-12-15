@@ -2,16 +2,15 @@
 /*
  * Lenovo Legion Y700 Gen4 (TB322FC, "elden") - U-Boot variant.
  *
- * Derived from the device tree that the working Linux kernel uses
- * (GEEKiDoS/linux v7.2-elden, dts-perpetua here). U-Boot needs the same
- * SoC, PMIC, regulator and pinctrl descriptions to bring the board up;
- * a minimal hand-written tree leaves gcc/rpmh/tlmm unclocked and the
- * firmware dies before it can print anything.
+ * Taken from the device tree the working Linux kernel uses
+ * (GEEKiDoS/linux v7.2-elden). U-Boot needs the same SoC, PMIC, regulator,
+ * clock and pinctrl descriptions; a hand-written minimal tree leaves gcc /
+ * rpmh / tlmm unclocked and the firmware dies before printing anything.
  *
- * U-Boot specific changes only:
- *   - serial0 alias + chosen/stdout-path for the console UART7
- *   - USB forced to peripheral mode (no pmic-glink role switching)
- *   - U-Boot binds the eUSB2/QMP PHYs by their sm8550/sc7280 names
+ * Removed for U-Boot (it draws through simple-framebuffer and boots from UFS):
+ *   MDSS/DSI, GPU/GMU, camera, audio, PCIe, remoteproc, SD card.
+ * Changed: USB is fixed to peripheral (no pmic-glink role switch), PHY
+ * compatible strings match U-Boot's drivers, console on UART7.
  *
  * Copyright (c) 2024 Qualcomm Innovation Center, Inc. All rights reserved.
  * Copyright (c) 2025-2026 Pengyu Luo <mitltlatltl@gmail.com>
@@ -496,36 +495,13 @@
 		};
 	};
 
-	sound {
-		compatible = "qcom,sm8750-sndcard", "qcom,sm8450-sndcard";
-		model = "Lenovo-Y700-Gen4";
-		pinctrl-names = "default";
-		pinctrl-0 = <&secondary_mi2s_default>;
-		widgets = "Speaker", "Left Speaker", "Speaker", "Right Speaker";
-		audio-routing = "Left Speaker", "Left OUT",
-				"Right Speaker", "Right OUT";
-
-		mi2s-dai-link {
-			link-name = "Secondary MI2S";
-			cpu {
-				sound-dai = <&q6apmbedai SECONDARY_MI2S_RX>;
-			};
-			codec {
-				sound-dai = <&speaker_left>, <&speaker_right>;
-			};
-			platform {
-				sound-dai = <&q6apm>;
-			};
-		};
-	};
 
 	aliases {
 		i2c5 = &i2c5;
 		i2c6 = &i2c6;
 		i2c9 = &i2c9;
 		i2c10 = &i2c10;
-		/* U-Boot: serial0 is the console UART (GENI UART7 @ 0xa9c000). */
-		serial0 = &uart7;
+		serial0 = &uart7;	/* U-Boot console: GENI UART7 @ 0xa9c000 */
 		serial1 = &uart14;
 	};
 
@@ -535,7 +511,6 @@
 		#size-cells = <2>;
 		ranges;
 
-		/* U-Boot console on the debug UART; Linux overrides this. */
 		stdout-path = "serial0:115200n8";
 
 		framebuffer: framebuffer@fc800000 {
@@ -1412,26 +1387,6 @@
 
 &i2c9 {
 	status = "okay";
-
-	speaker_left: amplifier@34 {
-		compatible = "awinic,aw88461";
-		reg = <0x34>;
-		#sound-dai-cells = <0>;
-		reset-gpios = <&tlmm 120 GPIO_ACTIVE_LOW>;
-		firmware-name = "awinic/y700-gen4-speakers.bin";
-		awinic,audio-channel = <0>;
-		sound-name-prefix = "Left";
-	};
-
-	speaker_right: amplifier@37 {
-		compatible = "awinic,aw88461";
-		reg = <0x37>;
-		#sound-dai-cells = <0>;
-		reset-gpios = <&tlmm 128 GPIO_ACTIVE_LOW>;
-		firmware-name = "awinic/y700-gen4-speakers.bin";
-		awinic,audio-channel = <1>;
-		sound-name-prefix = "Right";
-	};
 };
 
 &i2c10 {
@@ -1520,290 +1475,29 @@
 	};
 };
 
-&camss {
-	status = "okay";
 
-	vdd-csiphy0-0p9-supply = <&vreg_l1f_0p88>;
-	vdd-csiphy0-1p2-supply = <&vreg_l3g_1p2>;
-	vdd-csiphy1-0p9-supply = <&vreg_l1f_0p88>;
-	vdd-csiphy1-1p2-supply = <&vreg_l3g_1p2>;
-	vdd-csiphy2-0p9-supply = <&vreg_l3i_0p88>;
-	vdd-csiphy2-1p2-supply = <&vreg_l3g_1p2>;
-	vdd-csiphy3-0p9-supply = <&vreg_l1f_0p88>;
-	vdd-csiphy3-1p2-supply = <&vreg_l3g_1p2>;
-	vdd-csiphy4-0p9-supply = <&vreg_l3i_0p88>;
-	vdd-csiphy4-1p2-supply = <&vreg_l3g_1p2>;
-	vdd-csiphy5-0p9-supply = <&vreg_l1f_0p88>;
-	vdd-csiphy5-1p2-supply = <&vreg_l3g_1p2>;
 
-	ports {
-		port@3 {
-			reg = <3>;
 
-			camss_rear: endpoint {
-				data-lanes = <0 1 2 3>;
-				remote-endpoint = <&rear_camera_out>;
-			};
-		};
-
-		port@4 {
-			reg = <4>;
-
-			camss_front: endpoint {
-				data-lanes = <0 1 2 3>;
-				remote-endpoint = <&front_camera_out>;
-			};
-		};
-	};
-};
-
-&cci0 {
-	status = "okay";
-	pinctrl-names = "default", "sleep";
-	pinctrl-0 = <&cci0_0_default>;
-	pinctrl-1 = <&cci0_0_sleep>;
-};
-
-&cci0_i2c0 {
-	clock-frequency = <400000>;
-
-	rear_lens: lens@c {
-		compatible = "giantec,gt9764";
-		reg = <0x0c>;
-		vddio-supply = <&camera_ldo7>;
-		vdd-supply = <&camera_ldo5>;
-		giantec,aac-mode = <0x40>;
-		giantec,aac-timing = <0x7c>;
-		settling-time-us = <7000>;
-	};
-
-	rear_camera: camera@56 {
-		compatible = "samsung,s5kjns";
-		reg = <0x56>;
-		clocks = <&cambistmclkcc CAM_BIST_MCLK_CC_MCLK3_CLK>;
-		assigned-clocks = <&cambistmclkcc CAM_BIST_MCLK_CC_MCLK3_CLK>;
-		assigned-clock-rates = <19200000>;
-		power-domains = <&camcc CAM_CC_TITAN_TOP_GDSC>;
-		reset-gpios = <&tlmm 11 GPIO_ACTIVE_LOW>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&rear_camera_default>;
-		dovdd-supply = <&camera_ldo7>;
-		dvdd-supply = <&camera_ldo1>;
-		avdd-supply = <&camera_ldo4>;
-		lens-focus = <&rear_lens>;
-		flash-leds = <&rear_flash>;
-		orientation = <1>;
-		rotation = <90>;
-
-		port {
-			rear_camera_out: endpoint {
-				data-lanes = <1 2 3 4>;
-				link-frequencies = /bits/ 64 <672000000>;
-				remote-endpoint = <&camss_rear>;
-			};
-		};
-	};
-};
-
-&cci1 {
-	status = "okay";
-	pinctrl-names = "default", "sleep";
-	pinctrl-0 = <&cci1_0_default>;
-	pinctrl-1 = <&cci1_0_sleep>;
-};
 
 &cci1_i2c0 {
 	clock-frequency = <400000>;
-
-	front_camera: camera@31 {
-		compatible = "galaxycore,gc08a8";
-		reg = <0x31>;
-		clocks = <&cambistmclkcc CAM_BIST_MCLK_CC_MCLK4_CLK>;
-		assigned-clocks = <&cambistmclkcc CAM_BIST_MCLK_CC_MCLK4_CLK>;
-		assigned-clock-rates = <19200000>;
-		power-domains = <&camcc CAM_CC_TITAN_TOP_GDSC>;
-		reset-gpios = <&tlmm 7 GPIO_ACTIVE_LOW>;
-		pinctrl-names = "default";
-		pinctrl-0 = <&front_camera_default>;
-		dovdd-supply = <&camera_ldo7>;
-		dvdd-supply = <&camera_ldo2>;
-		avdd-supply = <&camera_ldo3>;
-		orientation = <0>;
-		rotation = <270>;
-
-		port {
-			front_camera_out: endpoint {
-				data-lanes = <1 2 3 4>;
-				link-frequencies = /bits/ 64 <336000000>;
-				remote-endpoint = <&camss_front>;
-			};
-		};
-	};
 };
 
-&gpu {
-	status = "okay";
-};
 
-&gmu {
-	status = "okay";
-};
 
-&mdss {
-	memory-region = <&splash_mem>;
-	/delete-property/ iommus;
-	status = "okay";
-};
 
 /* Keep the SMMU attachment on the DPU child as in the authoritative DTB. */
-&mdss_mdp {
-	iommus = <&apps_smmu 0x800 0x2>;
-};
 
-&mdss_dp0 {
-	status = "okay";
-};
 
-&mdss_dp0_out {
-	remote-endpoint = <&usb_dp_qmpphy_dp_in>;
-};
 
-&mdss_dsi0 {
-	vdda-supply = <&vreg_l3g_1p2>;
 
-	qcom,dual-dsi-mode;
-	qcom,sync-dual-dsi;
-	qcom,master-dsi;
 
-	status = "okay";
 
-	panel0: panel@0 {
-		compatible = "csot,pp8807hb1-1", "novatek,nt36536";
-		reg = <0>;
 
-		reset-gpios = <&tlmm 98 GPIO_ACTIVE_LOW>;
 
-		vddio-supply = <&vreg_1v8_vddio>;
-		vsp-supply = <&vreg_6v1_vsp>;
-		vsn-supply = <&vreg_5v8_vsn>;
 
-		pinctrl-0 = <&disp0_reset_n_active>, <&mdp_vsync_active>;
-		pinctrl-1 = <&disp0_reset_n_suspend>, <&mdp_vsync_suspend>;
-		pinctrl-names = "default", "sleep";
 
-		backlight = <&backlight>;
 
-		ports {
-			#address-cells = <1>;
-			#size-cells = <0>;
-
-			port@0 {
-				reg = <0>;
-
-				panel_in_0: endpoint {
-					remote-endpoint = <&mdss_dsi0_out>;
-				};
-			};
-
-			port@1 {
-				reg = <1>;
-
-				panel_in_1: endpoint {
-					remote-endpoint = <&mdss_dsi1_out>;
-				};
-			};
-		};
-	};
-};
-
-&mdss_dsi0_out {
-	remote-endpoint = <&panel_in_0>;
-	data-lanes = <0 1 2>;
-};
-
-&mdss_dsi0_phy {
-	vdds-supply = <&vreg_l3i_0p88>;
-	phy-type = <PHY_TYPE_CPHY>;
-	/* Exact downstream timing@0 values for the CSOT 3K C-PHY mode. */
-	qcom,cphy-timing-ctrl = [00 00 00 00 23 23 08 19 08 02 04 00 00 00];
-
-	status = "okay";
-};
-
-&mdss_dsi1 {
-	/* Bonded DSI, source to dsi0_phy PLL */
-	clocks = <&dispcc DISP_CC_MDSS_BYTE1_CLK>,
-		 <&dispcc DISP_CC_MDSS_BYTE1_INTF_CLK>,
-		 <&dispcc DISP_CC_MDSS_PCLK1_CLK>,
-		 <&dispcc DISP_CC_MDSS_ESC1_CLK>,
-		 <&dispcc DISP_CC_MDSS_AHB_CLK>,
-		 <&gcc GCC_DISP_HF_AXI_CLK>,
-		 <&mdss_dsi0_phy DSI_PIXEL_PLL_CLK>,
-		 <&mdss_dsi0_phy DSI_BYTE_PLL_CLK>,
-		 <&dispcc DISP_CC_ESYNC1_CLK>,
-		 <&dispcc DISP_CC_OSC_CLK>,
-		 <&dispcc DISP_CC_MDSS_BYTE1_CLK_SRC>,
-		 <&dispcc DISP_CC_MDSS_PCLK1_CLK_SRC>;
-
-	vdda-supply = <&vreg_l3g_1p2>;
-
-	qcom,dual-dsi-mode;
-	qcom,sync-dual-dsi;
-
-	status = "okay";
-};
-
-&mdss_dsi1_out {
-	remote-endpoint = <&panel_in_1>;
-	data-lanes = <0 1 2>;
-};
-
-&mdss_dsi1_phy {
-	vdds-supply = <&vreg_l3i_0p88>;
-	phy-type = <PHY_TYPE_CPHY>;
-	qcom,cphy-timing-ctrl = [00 00 00 00 23 23 08 19 08 02 04 00 00 00];
-
-	status = "okay";
-};
-
-&pcie0 {
-	vdda-supply = <&vreg_l1f_0p88>;
-	vddpe-3v3-supply = <&vreg_l3g_1p2>;
-
-	pinctrl-0 = <&pcie0_default_state>;
-	pinctrl-names = "default";
-
-	status = "okay";
-};
-
-&pcie0_phy {
-	vdda-phy-supply = <&vreg_l1f_0p88>;
-	vdda-pll-supply = <&vreg_l3g_1p2>;
-
-	status = "okay";
-};
-
-&pcieport0 {
-	wake-gpios = <&tlmm 104 GPIO_ACTIVE_LOW>;
-	reset-gpios = <&tlmm 102 GPIO_ACTIVE_LOW>;
-
-	/* WCN7861 (Peach), Lenovo downstream PCI ID 17cb:110e. */
-	wifi@0 {
-		compatible = "pci17cb,110e";
-		qcom,msi-iova = /bits/ 64 <0x18000000>;
-		reg = <0x10000 0x0 0x0 0x0 0x0>;
-
-		vddrfacmn-supply = <&vreg_wlan_pmu_rfa_cmn>;
-		vddaon-supply = <&vreg_wlan_pmu_aon_0p59>;
-		vddwlcx-supply = <&vreg_wlan_pmu_wlcx_0p8>;
-		vddwlmx-supply = <&vreg_wlan_pmu_wlmx_0p85>;
-		vddrfa0p8-supply = <&vreg_wlan_pmu_rfa_0p8>;
-		vddrfa1p2-supply = <&vreg_wlan_pmu_rfa_1p2>;
-		vddrfa1p8-supply = <&vreg_wlan_pmu_rfa_1p8>;
-		vddpcie0p9-supply = <&vreg_wlan_pmu_pcie_0p9>;
-		vddpcie1p8-supply = <&vreg_wlan_pmu_pcie_1p8>;
-	};
-};
 
 &pm8550ve_f_gpios {
 	bt_uwb_en: bt-uwb-en-state {
@@ -1882,67 +1576,7 @@
 	status = "okay";
 };
 
-&remoteproc_adsp {
-	firmware-name = "qcom/sm8750/adsp.mdt",
-			"qcom/sm8750/adsp_dtb.mdt";
 
-	status = "okay";
-
-	glink-edge {
-		fastrpc {
-			/* Exact SIDs preserve the existing firmware SMMU mappings. */
-			compute-cb@3 {
-				iommus = <&apps_smmu 0x1003 0>,
-					 <&apps_smmu 0x1043 0>,
-					 <&apps_smmu 0x1063 0>,
-					 <&apps_smmu 0x1083 0>;
-			};
-
-			compute-cb@4 {
-				iommus = <&apps_smmu 0x1004 0>,
-					 <&apps_smmu 0x1044 0>,
-					 <&apps_smmu 0x1064 0>,
-					 <&apps_smmu 0x1084 0>;
-				qcom,nsessions = <8>;
-			};
-
-			compute-cb@5 {
-				iommus = <&apps_smmu 0x1005 0>,
-					 <&apps_smmu 0x1045 0>,
-					 <&apps_smmu 0x1065 0>,
-					 <&apps_smmu 0x1085 0>;
-			};
-
-			compute-cb@6 {
-				iommus = <&apps_smmu 0x1006 0>,
-					 <&apps_smmu 0x1046 0>,
-					 <&apps_smmu 0x1066 0>,
-					 <&apps_smmu 0x1086 0>;
-			};
-
-			compute-cb@7 {
-				iommus = <&apps_smmu 0x1007 0>,
-					 <&apps_smmu 0x1047 0>,
-					 <&apps_smmu 0x1067 0>,
-					 <&apps_smmu 0x1087 0>;
-			};
-
-			compute-cb@8 {
-				iommus = <&apps_smmu 0x1008 0>,
-					 <&apps_smmu 0x1048 0>,
-					 <&apps_smmu 0x1068 0>,
-					 <&apps_smmu 0x1088 0>;
-			};
-		};
-	};
-};
-
-&remoteproc_cdsp {
-	firmware-name = "qcom/sm8750/LENOVO/elden/cdsp.mbn",
-			"qcom/sm8750/LENOVO/elden/cdsp_dtb.mbn";
-
-	status = "disabled";
-};
 
 &spi4 {
 	pinctrl-0 = <&qup_spi4_data_clk>;
@@ -1974,38 +1608,8 @@
 	};
 };
 
-&sdhc_2 {
-	cd-gpios = <&tlmm 55 GPIO_ACTIVE_HIGH>;
 
-	vmmc-supply = <&vreg_l9b_2p9>;
-	vqmmc-supply = <&vreg_l8b_1p8>;
 
-	no-sdio;
-	no-mmc;
-
-	pinctrl-0 = <&sdc2_default &sdc2_card_det_n>;
-	pinctrl-1 = <&sdc2_sleep &sdc2_card_det_n>;
-	pinctrl-names = "default", "sleep";
-
-	status = "okay";
-};
-
-&q6apmdai {
-	/* Exact IDs avoid probing mask widths while preserving boot mappings. */
-	iommus = <&apps_smmu 0x1001 0>, <&apps_smmu 0x1081 0>,
-		 <&apps_smmu 0x1041 0>, <&apps_smmu 0x1061 0>;
-};
-
-&q6apmbedai {
-	#address-cells = <1>;
-	#size-cells = <0>;
-
-	dai@12 {
-		reg = <SECONDARY_MI2S_RX>;
-		clocks = <&q6prmcc LPASS_CLK_ID_SEC_MI2S_IBIT LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
-		clock-names = "bclk";
-	};
-};
 
 &qup_spi4_cs {
 	/delete-property/ bias-disable;
@@ -2313,10 +1917,9 @@
 &usb {
 	/*
 	 * U-Boot: fixed peripheral mode. The stock tree switches role through
-	 * pmic-glink (usb-role-switch, port-select-gpios, the two typec ports
-	 * below), which U-Boot does not implement; leaving it enabled means the
-	 * controller never enters device mode and the fastboot gadget cannot
-	 * bind. Linux overrides this back to otg through its own tree.
+	 * pmic-glink (usb-role-switch + port-select-gpios + two typec ports),
+	 * which U-Boot does not implement, so the controller would never enter
+	 * device mode and the fastboot gadget could not bind.
 	 */
 	dr_mode = "peripheral";
 	maximum-speed = "super-speed-plus-gen2x1";
@@ -2337,13 +1940,7 @@
 	status = "okay";
 };
 
-&usb_dp_qmpphy_dp_in {
-	remote-endpoint = <&mdss_dp0_out>;
-};
 
-&usb_dp_qmpphy_out {
-	remote-endpoint = <&pmic_glink_ss_in>;
-};
 
 &usb_hsphy {
 	/* phy-qcom-snps-eusb2.c binds qcom,sm8550-snps-eusb2-phy only. */
